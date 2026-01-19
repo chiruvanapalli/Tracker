@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import React from "react";
-import CustomSelect from "../../components/CustomSelect";
+import CustomSelect from "../../../components/CustomSelect";
+import Toast, { ToastMessage } from "../../../components/Toast";
 
 type Member = {
   _id: string;
@@ -33,6 +34,7 @@ export default function AssignTasksPage() {
     deadline?: string;
     ownerId?: string;
   }>({});
+  const [toast, setToast] = React.useState<ToastMessage | null>(null);
 
   const loadAuth = React.useCallback(async () => {
     const res = await fetch("/api/me");
@@ -88,7 +90,13 @@ export default function AssignTasksPage() {
       nextErrors.ownerId = "Assignee is required.";
     }
     setFormErrors(nextErrors);
-    if (Object.keys(nextErrors).length) return;
+    if (Object.keys(nextErrors).length) {
+      setToast({
+        type: "error",
+        message: "Fix the highlighted fields before creating the task.",
+      });
+      return;
+    }
 
     const res = await fetch("/api/tasks", {
       method: "POST",
@@ -105,129 +113,42 @@ export default function AssignTasksPage() {
         startDate: "",
         deadline: "",
       }));
+      setToast({ type: "success", message: "Task created successfully." });
+    } else {
+      let message = "Failed to create task.";
+      try {
+        const data = await res.json();
+        if (data?.error) message = data.error;
+      } catch {
+        // ignore parse errors
+      }
+      setToast({ type: "error", message });
     }
   };
 
   if (!auth) {
-    return (
-      <div className="min-h-screen bg-[#f8f6f2] text-slate-900 p-8">
-        Loading...
-      </div>
-    );
+    return <main className="flex-1 p-8 text-slate-900">Loading...</main>;
   }
 
   if (auth.role !== "admin") {
     return (
-      <div className="min-h-screen bg-[#0f172a] text-slate-100 p-8">
+      <main className="flex-1 p-8 text-slate-900">
         <p className="mb-2 text-lg">Admin access required.</p>
-        <Link className="text-amber-300 underline" href="/dashboard">
+        <Link className="text-amber-600 underline" href="/dashboard">
           Go to Dashboard
         </Link>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(1200px_circle_at_10%_10%,#ffe8c8,transparent),radial-gradient(900px_circle_at_90%_0%,#dbeafe,transparent)] bg-[#f8f6f2]">
-      <div className="flex min-h-screen">
-        <aside className="w-72 bg-[#0f172a] text-slate-100 flex flex-col border-r border-slate-800">
-          <div className="flex items-center gap-3 p-6 border-b border-slate-800">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-400 text-lg font-bold text-slate-900">
-              W
-            </div>
-            <div>
-              <span className="block text-lg font-semibold tracking-wide">
-                Workspace
-              </span>
-              <span className="text-xs text-slate-400">
-                Team daily tracker
-              </span>
-            </div>
-          </div>
-          <nav className="flex-1 px-4 py-6 space-y-4 text-sm">
-            <div className="space-y-1">
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-3 rounded-xl px-4 py-2 hover:bg-slate-800/60 transition"
-              >
-                <span className="h-8 w-8 rounded-lg bg-slate-800 flex items-center justify-center">
-                  D
-                </span>
-                Dashboard
-              </Link>
-              <Link
-                href="/assign-tasks"
-                className="flex items-center gap-3 rounded-xl px-4 py-2 bg-slate-800/60 hover:bg-slate-800 transition"
-              >
-                <span className="h-8 w-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
-                  A
-                </span>
-                Assign Tasks
-              </Link>
-              <Link
-                href="/manage-team"
-                className="flex items-center gap-3 rounded-xl px-4 py-2 hover:bg-slate-800/60 transition"
-              >
-                <span className="h-8 w-8 rounded-lg bg-slate-800 flex items-center justify-center">
-                  M
-                </span>
-                Manage Team
-              </Link>
-            </div>
-
-            <div className="h-px bg-slate-800" />
-
-            <div className="space-y-1 text-slate-300">
-              <button
-                type="button"
-                className="w-full flex items-center gap-3 rounded-xl px-4 py-2 hover:bg-slate-800/60 transition"
-              >
-                <span className="h-8 w-8 rounded-lg bg-slate-800 flex items-center justify-center">
-                  E
-                </span>
-                Export Backup
-              </button>
-              <button
-                type="button"
-                className="w-full flex items-center gap-3 rounded-xl px-4 py-2 hover:bg-slate-800/60 transition"
-              >
-                <span className="h-8 w-8 rounded-lg bg-slate-800 flex items-center justify-center">
-                  I
-                </span>
-                Import JSON
-              </button>
-              <button
-                type="button"
-                className="w-full flex items-center gap-3 rounded-xl px-4 py-2 hover:bg-slate-800/60 transition"
-              >
-                <span className="h-8 w-8 rounded-lg bg-slate-800 flex items-center justify-center">
-                  C
-                </span>
-                Export CSV
-              </button>
-            </div>
-          </nav>
-          <div className="p-4 border-t border-slate-800">
-            <button
-              className="w-full rounded-xl bg-rose-500 px-4 py-2 font-medium text-white hover:bg-rose-600 transition"
-              onClick={async () => {
-                const res = await fetch("/api/logout", { method: "POST" });
-                if (res.ok) window.location.href = "/login";
-              }}
-            >
-              Logout
-            </button>
-          </div>
-        </aside>
-
-        <main className="flex-1 p-8 text-slate-900">
-          <section className="max-w-3xl rounded-2xl bg-white/90 p-6 shadow-[0_10px_30px_-20px_rgba(15,23,42,0.35)] border border-white/40 animate-fade-up">
-            <div>
-              <h1 className="text-3xl font-semibold">Assign Task</h1>
-              <p className="text-sm text-slate-500 italic">
-                Define workstreams
-              </p>
-            </div>
+    <main className="flex-1 p-8 text-slate-900">
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
+      <section className="max-w-3xl rounded-2xl bg-white/90 p-6 shadow-[0_10px_30px_-20px_rgba(15,23,42,0.35)] border border-white/40 animate-fade-up">
+        <div>
+          <h1 className="text-3xl font-semibold">Assign Task</h1>
+          <p className="text-sm text-slate-500 italic">Define workstreams</p>
+        </div>
 
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <div>
@@ -237,6 +158,7 @@ export default function AssignTasksPage() {
                 <input
                   className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 bg-white"
                   placeholder="Enter"
+                  autoComplete="off"
                   value={taskForm.projectEntity}
                   onChange={(e) =>
                     setTaskForm((prev) => ({
@@ -258,6 +180,7 @@ export default function AssignTasksPage() {
                 <input
                   className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 bg-white"
                   placeholder="Enter"
+                  autoComplete="off"
                   value={taskForm.sprint}
                   onChange={(e) =>
                     setTaskForm((prev) => ({
@@ -321,6 +244,7 @@ export default function AssignTasksPage() {
               <input
                 className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 bg-white"
                 placeholder="Enter"
+                autoComplete="off"
                 value={taskForm.title}
                 onChange={(e) =>
                   setTaskForm((prev) => ({ ...prev, title: e.target.value }))
@@ -369,6 +293,7 @@ export default function AssignTasksPage() {
                 <input
                   type="date"
                   className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 bg-white"
+                  autoComplete="off"
                   value={taskForm.startDate}
                   onChange={(e) =>
                     setTaskForm((prev) => ({
@@ -392,6 +317,7 @@ export default function AssignTasksPage() {
               <input
                 type="date"
                 className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 bg-white"
+                autoComplete="off"
                 value={taskForm.deadline}
                 onChange={(e) =>
                   setTaskForm((prev) => ({
@@ -407,15 +333,13 @@ export default function AssignTasksPage() {
               )}
             </div>
 
-            <button
-              onClick={addTask}
-              className="mt-6 rounded-xl bg-slate-900 px-5 py-2 text-white hover:bg-slate-800"
-            >
-              Create Task
-            </button>
-          </section>
-        </main>
-      </div>
-    </div>
+        <button
+          onClick={addTask}
+          className="mt-6 rounded-xl bg-slate-900 px-5 py-2 text-white hover:bg-slate-800"
+        >
+          Create Task
+        </button>
+      </section>
+    </main>
   );
 }

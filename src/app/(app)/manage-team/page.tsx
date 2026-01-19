@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import React from "react";
-import CustomSelect from "../../components/CustomSelect";
+import CustomSelect from "../../../components/CustomSelect";
 
 type Member = {
   _id: string;
@@ -29,6 +29,7 @@ export default function ManageTeamPage() {
     password: "",
     role: "member",
   });
+  const [showAddPassword, setShowAddPassword] = React.useState(false);
   const [search, setSearch] = React.useState("");
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [editForm, setEditForm] = React.useState({
@@ -37,6 +38,7 @@ export default function ManageTeamPage() {
     password: "",
     role: "member",
   });
+  const [showEditPassword, setShowEditPassword] = React.useState(false);
 
   const loadAuth = React.useCallback(async () => {
     const res = await fetch("/api/me");
@@ -72,6 +74,7 @@ export default function ManageTeamPage() {
     });
     if (res.ok) {
       setForm({ name: "", email: "", password: "", role: "member" });
+      setShowAddPassword(false);
       loadMembers();
     }
   };
@@ -91,6 +94,7 @@ export default function ManageTeamPage() {
       password: "",
       role: member.role,
     });
+    setShowEditPassword(false);
   };
 
   const updateMember = async () => {
@@ -110,128 +114,33 @@ export default function ManageTeamPage() {
     if (res.ok) {
       setEditingId(null);
       setEditForm({ name: "", email: "", password: "", role: "member" });
+      setShowEditPassword(false);
       loadMembers();
     }
   };
 
   if (!auth) {
-    return (
-      <div className="min-h-screen bg-[#f8f6f2] text-slate-900 p-8">
-        Loading...
-      </div>
-    );
+    return <main className="flex-1 p-8 text-slate-900">Loading...</main>;
   }
 
   if (auth.role !== "admin") {
     return (
-      <div className="min-h-screen bg-[#0f172a] text-slate-100 p-8">
+      <main className="flex-1 p-8 text-slate-900">
         <p className="mb-2 text-lg">Admin access required.</p>
-        <Link className="text-amber-300 underline" href="/dashboard">
+        <Link className="text-amber-600 underline" href="/dashboard">
           Go to Dashboard
         </Link>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(1200px_circle_at_10%_10%,#ffe8c8,transparent),radial-gradient(900px_circle_at_90%_0%,#dbeafe,transparent)] bg-[#f8f6f2]">
-      <div className="flex min-h-screen">
-        <aside className="w-72 bg-[#0f172a] text-slate-100 flex flex-col border-r border-slate-800">
-          <div className="flex items-center gap-3 p-6 border-b border-slate-800">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-400 text-lg font-bold text-slate-900">
-              W
-            </div>
-            <div>
-              <span className="block text-lg font-semibold tracking-wide">
-                Workspace
-              </span>
-              <span className="text-xs text-slate-400">
-                Team daily tracker
-              </span>
-            </div>
-          </div>
-          <nav className="flex-1 px-4 py-6 space-y-4 text-sm">
-            <div className="space-y-1">
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-3 rounded-xl px-4 py-2 hover:bg-slate-800/60 transition"
-              >
-                <span className="h-8 w-8 rounded-lg bg-slate-800 flex items-center justify-center">
-                  D
-                </span>
-                Dashboard
-              </Link>
-              <Link
-                href="/assign-tasks"
-                className="flex items-center gap-3 rounded-xl px-4 py-2 hover:bg-slate-800/60 transition"
-              >
-                <span className="h-8 w-8 rounded-lg bg-slate-800 flex items-center justify-center">
-                  A
-                </span>
-                Assign Tasks
-              </Link>
-              <Link
-                href="/manage-team"
-                className="flex items-center gap-3 rounded-xl px-4 py-2 bg-slate-800/60 hover:bg-slate-800 transition"
-              >
-                <span className="h-8 w-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
-                  M
-                </span>
-                Manage Team
-              </Link>
-            </div>
-
-            <div className="h-px bg-slate-800" />
-
-            <div className="space-y-1 text-slate-300">
-              <button
-                type="button"
-                className="w-full flex items-center gap-3 rounded-xl px-4 py-2 hover:bg-slate-800/60 transition"
-              >
-                <span className="h-8 w-8 rounded-lg bg-slate-800 flex items-center justify-center">
-                  E
-                </span>
-                Export Backup
-              </button>
-              <button
-                type="button"
-                className="w-full flex items-center gap-3 rounded-xl px-4 py-2 hover:bg-slate-800/60 transition"
-              >
-                <span className="h-8 w-8 rounded-lg bg-slate-800 flex items-center justify-center">
-                  I
-                </span>
-                Import JSON
-              </button>
-              <button
-                type="button"
-                className="w-full flex items-center gap-3 rounded-xl px-4 py-2 hover:bg-slate-800/60 transition"
-              >
-                <span className="h-8 w-8 rounded-lg bg-slate-800 flex items-center justify-center">
-                  C
-                </span>
-                Export CSV
-              </button>
-            </div>
-          </nav>
-          <div className="p-4 border-t border-slate-800">
-            <button
-              className="w-full rounded-xl bg-rose-500 px-4 py-2 font-medium text-white hover:bg-rose-600 transition"
-              onClick={async () => {
-                const res = await fetch("/api/logout", { method: "POST" });
-                if (res.ok) window.location.href = "/login";
-              }}
-            >
-              Logout
-            </button>
-          </div>
-        </aside>
-
-        <main className="flex-1 p-8 text-slate-900">
-          <section className="max-w-4xl rounded-2xl bg-white/90 p-6 shadow-[0_10px_30px_-20px_rgba(15,23,42,0.35)] border border-white/40 animate-fade-up">
-            <div>
-              <h1 className="text-3xl font-semibold">Team Management</h1>
-              <p className="text-sm text-slate-500 italic">Manage roster</p>
-            </div>
+    <main className="flex-1 p-8 text-slate-900">
+      <section className="max-w-4xl rounded-2xl bg-white/90 p-6 shadow-[0_10px_30px_-20px_rgba(15,23,42,0.35)] border border-white/40 animate-fade-up">
+        <div>
+          <h1 className="text-3xl font-semibold">Team Management</h1>
+          <p className="text-sm text-slate-500 italic">Manage roster</p>
+        </div>
 
             <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 space-y-4">
               <div>
@@ -242,6 +151,7 @@ export default function ManageTeamPage() {
                   <input
                     className="rounded-xl border border-slate-200 px-3 py-2"
                     placeholder="Name"
+                    autoComplete="off"
                     value={form.name}
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, name: e.target.value }))
@@ -250,20 +160,60 @@ export default function ManageTeamPage() {
                   <input
                     className="rounded-xl border border-slate-200 px-3 py-2"
                     placeholder="Email"
+                    autoComplete="off"
                     value={form.email}
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, email: e.target.value }))
                     }
                   />
-                  <input
-                    className="rounded-xl border border-slate-200 px-3 py-2"
-                    type="password"
-                    placeholder="Password"
-                    value={form.password}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, password: e.target.value }))
-                    }
-                  />
+                  <div className="relative">
+                    <input
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 pr-10"
+                      type={showAddPassword ? "text" : "password"}
+                      placeholder="Password"
+                      autoComplete="off"
+                      value={form.password}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          password: e.target.value,
+                        }))
+                      }
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowAddPassword((prev) => !prev)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                      aria-label={
+                        showAddPassword ? "Hide password" : "Show password"
+                      }
+                    >
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        className="h-4 w-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        {showAddPassword ? (
+                          <>
+                            <path d="M3 3l18 18" />
+                            <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                            <path d="M9.9 4.2A9.7 9.7 0 0 1 12 4c5 0 9.3 3 10.9 7.5a11.7 11.7 0 0 1-3.2 4.7" />
+                            <path d="M6.3 6.3A11.3 11.3 0 0 0 1.1 11.5a11.8 11.8 0 0 0 5.2 5.3A10.3 10.3 0 0 0 12 19c1.4 0 2.8-.3 4-.8" />
+                          </>
+                        ) : (
+                          <>
+                            <path d="M1.1 12C2.7 7.5 7 4 12 4s9.3 3.5 10.9 8c-1.6 4.5-5.9 8-10.9 8s-9.3-3.5-10.9-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </>
+                        )}
+                      </svg>
+                    </button>
+                  </div>
                   <button
                     onClick={addMember}
                     className="rounded-xl bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
@@ -280,6 +230,7 @@ export default function ManageTeamPage() {
                 <input
                   className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2"
                   placeholder="Search by name or email"
+                  autoComplete="off"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -311,6 +262,7 @@ export default function ManageTeamPage() {
                           <input
                             className="rounded-xl border border-slate-200 px-3 py-2"
                             placeholder="Name"
+                            autoComplete="off"
                             value={editForm.name}
                             onChange={(e) =>
                               setEditForm((prev) => ({
@@ -322,6 +274,7 @@ export default function ManageTeamPage() {
                           <input
                             className="rounded-xl border border-slate-200 px-3 py-2"
                             placeholder="Email"
+                            autoComplete="off"
                             value={editForm.email}
                             onChange={(e) =>
                               setEditForm((prev) => ({
@@ -344,18 +297,56 @@ export default function ManageTeamPage() {
                             }
                           />
                         </div>
-                        <input
-                          className="rounded-xl border border-slate-200 px-3 py-2"
-                          type="password"
-                          placeholder="New password (optional)"
-                          value={editForm.password}
-                          onChange={(e) =>
-                            setEditForm((prev) => ({
-                              ...prev,
-                              password: e.target.value,
-                            }))
-                          }
-                        />
+                        <div className="relative">
+                          <input
+                            className="w-full rounded-xl border border-slate-200 px-3 py-2 pr-10"
+                            type={showEditPassword ? "text" : "password"}
+                            placeholder="New password (optional)"
+                            autoComplete="off"
+                            value={editForm.password}
+                            onChange={(e) =>
+                              setEditForm((prev) => ({
+                                ...prev,
+                                password: e.target.value,
+                              }))
+                            }
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowEditPassword((prev) => !prev)}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                            aria-label={
+                              showEditPassword
+                                ? "Hide password"
+                                : "Show password"
+                            }
+                          >
+                            <svg
+                              aria-hidden="true"
+                              viewBox="0 0 24 24"
+                              className="h-4 w-4"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              {showEditPassword ? (
+                                <>
+                                  <path d="M3 3l18 18" />
+                                  <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                                  <path d="M9.9 4.2A9.7 9.7 0 0 1 12 4c5 0 9.3 3 10.9 7.5a11.7 11.7 0 0 1-3.2 4.7" />
+                                  <path d="M6.3 6.3A11.3 11.3 0 0 0 1.1 11.5a11.8 11.8 0 0 0 5.2 5.3A10.3 10.3 0 0 0 12 19c1.4 0 2.8-.3 4-.8" />
+                                </>
+                              ) : (
+                                <>
+                                  <path d="M1.1 12C2.7 7.5 7 4 12 4s9.3 3.5 10.9 8c-1.6 4.5-5.9 8-10.9 8s-9.3-3.5-10.9-8z" />
+                                  <circle cx="12" cy="12" r="3" />
+                                </>
+                              )}
+                            </svg>
+                          </button>
+                        </div>
                         <div className="flex gap-2">
                           <button
                             onClick={updateMember}
@@ -414,9 +405,7 @@ export default function ManageTeamPage() {
                 )}
               </div>
             </div>
-          </section>
-        </main>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

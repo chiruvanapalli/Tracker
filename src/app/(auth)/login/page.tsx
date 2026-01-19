@@ -56,6 +56,7 @@ export default function LoginPage() {
             type="email"
             name="email"
             placeholder="Email"
+            autoComplete="off"
             className="w-full rounded-xl border border-slate-200 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-amber-300"
             value={userDetails.email}
             onChange={handleChange}
@@ -65,6 +66,7 @@ export default function LoginPage() {
             type="password"
             name="password"
             placeholder="Password"
+            autoComplete="off"
             className="w-full rounded-xl border border-slate-200 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-amber-300"
             value={userDetails.password}
             onChange={handleChange}
